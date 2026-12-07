@@ -243,10 +243,13 @@ Preferences are booleans. Global preferences are the user's defaults; board pref
 | Key | Scope | Description |
 |---|---|---|
 | `email_after_comment` | global, board | Email when someone comments on my tasks |
+| `email_after_mention` | global, board | Email when someone mentions me (falls back to `email_after_comment` until saved) |
 | `email_after_task_assign` | global, board | Email when I am assigned to a task |
 | `email_after_task_stage_change` | global, board | Email when my task changes stage |
 | `email_after_task_due_date_change` | global, board | Email when my task's due date changes |
 | `email_after_remove_from_task` | global, board | Email when I am removed from a task |
+| `email_after_task_priority_change` | global, board | Email when my task's priority changes |
+| `email_after_task_description_update` | global, board | Email when my task's description changes |
 | `email_after_task_archive` | global, board | Email when my task is archived |
 | `watch_on_creating_task` | global, board | Watch tasks I create |
 | `watch_on_commenting` | global, board | Watch tasks I comment on |

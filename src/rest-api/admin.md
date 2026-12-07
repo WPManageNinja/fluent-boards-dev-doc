@@ -19,7 +19,6 @@ Related admin pages: [Folders](/rest-api/folders), [Managers & Roles](/rest-api/
 | GET | `/admin/mcp/status` | MCP adapter status |
 | POST | `/admin/mcp/toggle` | Enable or disable FluentBoards MCP tools |
 | POST | `/admin/mcp/install-adapter` | Install the FluentHub MCP adapter |
-| GET | `/admin/mcp/config-snippet` | MCP client configuration snippet |
 | GET | `/license` | License status (Pro) |
 | POST | `/license` | Activate a license key (Pro) |
 | DELETE | `/license` | Deactivate the license (Pro) |
@@ -348,43 +347,6 @@ curl -X POST "https://yourdomain.com/wp-json/fluent-boards/v2/admin/mcp/install-
   "message": "FluentHub installed and activated. Reload the page to register Fluent Boards MCP tools."
 }
 ```
-
-## Get MCP Config Snippet
-
-Returns a ready-to-paste configuration for an MCP client. Credentials are placeholders: fill in a WordPress username and Application Password.
-
-```http
-GET /wp-json/fluent-boards/v2/admin/mcp/config-snippet
-```
-
-**Parameters**
-
-| Parameter | Type | Required | Description |
-|---|---|---|---|
-| `client` | string | No | `claude-code` (default), `claude-desktop`, `cursor`, `codex` or `generic` |
-| `local_dev` | string | No | `yes`/`no` to override local-development detection (reported in `is_local_dev`) |
-
-**Example Request**
-
-```bash
-curl "https://yourdomain.com/wp-json/fluent-boards/v2/admin/mcp/config-snippet?client=cursor" \
-  -u "USERNAME:APPLICATION_PASSWORD"
-```
-
-**Example Response**
-
-```json
-{
-  "client": "cursor",
-  "snippet": "{\n    \"mcpServers\": {\n        \"fluent-boards\": {\n            \"url\": \"https://yourdomain.com/wp-json/fluent-boards/mcp\",\n            \"type\": \"http\",\n            \"headers\": {\n                \"Authorization\": \"Basic <base64(your-username:application-password)>\"\n            }\n        }\n    }\n}",
-  "instructions": "Paste this into Cursor Settings > MCP, then restart Cursor.",
-  "endpoint": "https://yourdomain.com/wp-json/fluent-boards/mcp",
-  "app_passwords_url": "https://yourdomain.com/wp-admin/profile.php#application-passwords-section",
-  "is_local_dev": false
-}
-```
-
-An unknown `client` falls back to `claude-code`.
 
 ## Get License Status <Badge type="tip" text="Pro" />
 

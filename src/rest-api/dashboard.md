@@ -241,7 +241,7 @@ Returns `400` "Invalid data format" or "At least one tab must be visible".
 
 ## Global Search
 
-Searches top-level tasks and boards by title. Boards and tasks are paginated separately: a section is only searched when its page parameter is sent.
+Searches top-level tasks, boards and people across the boards the current user can access.
 
 ```http
 GET /wp-json/fluent-boards/v2/global-search
@@ -251,20 +251,28 @@ GET /wp-json/fluent-boards/v2/global-search
 
 | Parameter | Type | Required | Description |
 |---|---|---|---|
-| `query` | string | No | Search text. Prefix `id:` to match IDs, `archived:` to search archived tasks and boards |
-| `scope` | string | No | `all` (default) or a board ID to search tasks of one board only (boards are not returned) |
-| `task_page` | integer | No | Task page; omit to skip tasks |
-| `board_page` | integer | No | Board page; omit to skip boards |
-| `per_page` | integer | No | Page size for both sections, 1–100 (default 20) |
+| `q` | string | No | Search text, up to 6 words. `#12` or `id:12` finds task 12 only |
+| `type` | string | No | `all` (default), `tasks`, `boards` or `people` |
+| `page` | integer | No | Page of the chosen `type`, 20 rows per page. Ignored for `all` (always page 1) |
+| `board_ids` | string | No | Comma-separated board IDs |
+| `assignees` | string | No | Comma-separated user IDs; `me` means the current user |
+| `labels[]` | array | No | Label names (up to 20) |
+| `statuses` | string | No | Comma-separated: `open`, `done`, `overdue` |
+| `archived` | boolean | No | Include archived tasks and boards |
+| `current_board` | integer | No | Board ID to rank first |
+
+With `type=all`, tasks return up to 20 rows and boards and people up to 3 each. Any task filter (or an `#id` search) leaves `boards` and `people` empty.
 
 **Example Request**
 
 ```bash
-curl "https://yourdomain.com/wp-json/fluent-boards/v2/global-search?query=login&task_page=1&board_page=1&per_page=10" \
+curl "https://yourdomain.com/wp-json/fluent-boards/v2/global-search?q=login&type=tasks&statuses=open&assignees=me" \
   -u "USERNAME:APPLICATION_PASSWORD"
 ```
 
 **Example Response**
+
+Each group is `{ data, page, has_more }`.
 
 ```json
 {
@@ -274,30 +282,29 @@ curl "https://yourdomain.com/wp-json/fluent-boards/v2/global-search?query=login&
         "type": "task",
         "id": 85,
         "title": "Fix login bug",
-        "description": "Users cannot log in on Safari",
         "board_id": 3,
-        "board": { "id": 3, "title": "Website", "url": "https://yourdomain.com/wp-admin/admin.php?page=fluent-boards#/boards/3" },
-        "stage": { "id": 25, "title": "Doing" }
+        "board": { "id": 3, "title": "Website", "archived_at": null },
+        "stage": { "id": 25, "title": "Doing" },
+        "parent": null,
+        "status": "open",
+        "priority": "high",
+        "due_at": "2025-08-10 17:00:00",
+        "is_overdue": false,
+        "archived_at": null,
+        "labels": [],
+        "assignees": [],
+        "match": null
       }
     ],
-    "current_page": 1,
-    "per_page": 10,
-    "total": 1,
-    "last_page": 1
+    "page": 1,
+    "has_more": false
   },
-  "boards": {
-    "data": [
-      { "type": "board", "id": 9, "title": "Login revamp", "description": "" }
-    ],
-    "current_page": 1,
-    "per_page": 10,
-    "total": 1,
-    "last_page": 1
-  }
+  "boards": { "data": [], "page": 1, "has_more": false },
+  "people": { "data": [], "page": 1, "has_more": false }
 }
 ```
 
-Tasks on archived boards are skipped from `tasks.data` (but still counted in `tasks.total`).
+Board rows have `type`, `id`, `title`, `archived_at` and `open_tasks_count`; people rows have `type`, `id`, `display_name` and `photo`.
 
 ## Get Selector Options
 

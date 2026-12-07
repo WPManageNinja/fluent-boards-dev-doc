@@ -35,8 +35,8 @@ Routes under `/projects` use `AuthPolicy`: any logged-in user can call them, and
 | POST | `/projects/{board_id}/crm-contact` | Set the board's FluentCRM contact |
 | GET | `/projects/{board_id}/crm-contacts` | List FluentCRM contacts linked to the board |
 | GET | `/projects/{board_id}/board-menu-items` | Get the board menu items |
-| GET | `/projects/{board_id}/public-access-settings` | Get public access settings |
-| PUT | `/projects/{board_id}/toggle-public-access` | Enable or disable public access |
+| GET | `/projects/{board_id}/public-access-settings` | Get public access settings (Pro) |
+| PUT | `/projects/{board_id}/toggle-public-access` | Enable or disable public access (Pro) |
 
 Related pages: board members are on [Users & Members](/rest-api/users), board activity is on [Activities](/rest-api/activities), stages are on [Stages](/rest-api/stages), and the read-only public board API is on [Public Boards](/rest-api/public-boards).
 
@@ -409,14 +409,14 @@ curl "https://yourdomain.com/wp-json/fluent-boards/v2/projects/currencies" \
 
 ## List User Board Relations
 
-Meant to return the current user's active board relations. Requires access to at least one board.
+Returns the current user's board memberships: their `board_user` rows from `fbs_relations`. Requires access to at least one board.
 
 ```http
 GET /wp-json/fluent-boards/v2/projects/user-admin-in-boards
 ```
 
 ::: warning
-The service filters `fbs_relations` on `board_id`, `user_id` and `status`, but that table has no such columns (it uses `object_id`, `foreign_id` and `object_type`). The endpoint does not currently return usable data.
+Up to 2.4.0 this endpoint returns `500` (it queried columns `fbs_relations` does not have). Fixed in the next release.
 :::
 
 **Example Request**
@@ -426,7 +426,7 @@ curl "https://yourdomain.com/wp-json/fluent-boards/v2/projects/user-admin-in-boa
   -u "USERNAME:APPLICATION_PASSWORD"
 ```
 
-**Response keys:** `userBoards` (array of relation rows).
+**Response keys:** `userBoards` (array of relation rows: `object_id` is the board ID, `foreign_id` the user ID, `settings` holds the member's role flags).
 
 ## List Recent Boards
 
@@ -1194,7 +1194,7 @@ curl "https://yourdomain.com/wp-json/fluent-boards/v2/projects/9/board-menu-item
 }
 ```
 
-## Get Public Access Settings
+## Get Public Access Settings <Badge type="tip" text="Pro" />
 
 Get whether public (logged-out) access is on for the board, and the shortcode that embeds it.
 
@@ -1220,7 +1220,7 @@ curl "https://yourdomain.com/wp-json/fluent-boards/v2/projects/9/public-access-s
 }
 ```
 
-## Toggle Public Access
+## Toggle Public Access <Badge type="tip" text="Pro" />
 
 Turn public access on or off. When it is on, the `[fluent_board_public]` shortcode renders a read-only board for logged-out visitors, served by the [Public Boards](/rest-api/public-boards) API. Requires board manager.
 
